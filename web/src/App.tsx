@@ -36,12 +36,24 @@ import {
   type ProductId,
   type Severity as UiSeverity,
 } from "@openasy/ui";
-import { AccountSettings, AuthGate, MembersSettings, SignInSettings, TokensSettings, useAccountMenu, useAuth, useInstallBrand } from "@openasy/auth/react";
+import {
+  AccountSettings,
+  AuditLog,
+  AuthGate,
+  BackupsSettings,
+  MembersSettings,
+  SignInSettings,
+  TokensSettings,
+  useAccountMenu,
+  useAuth,
+  useInstallBrand,
+} from "@openasy/auth/react";
 import colophon from "virtual:openasy-colophon";
 import {
   Activity,
   Bug,
   CircleCheck,
+  DatabaseBackup,
   EyeOff,
   FolderKanban,
   KeyRound,
@@ -51,6 +63,7 @@ import {
   Plus,
   RefreshCw,
   RotateCcw,
+  ScrollText,
   Trash2,
   UserRound,
   Users,
@@ -78,7 +91,7 @@ import { search } from "./search.ts";
 // Five levels of an application become the shared scale of four plus info.
 const LEVEL: Record<Level, UiSeverity> = { fatal: "critical", error: "high", warning: "medium", info: "low", debug: "info" };
 
-const PAGES = ["projects", "setup", "account", "members", "signin", "tokens", "about"] as const;
+const PAGES = ["projects", "setup", "account", "members", "signin", "tokens", "audit-log", "backups", "about"] as const;
 type Route = { page: "overview" | "issues" | (typeof PAGES)[number] } | { page: "issue"; id: string };
 /** The first path segments that are pages of this UI, for followLinks. */
 export const PATHS = ["overview", "issues", ...PAGES];
@@ -832,7 +845,7 @@ function WelcomePage() {
 // ---------------------------------------------------------------- Shell
 
 /** Account, Members, Sign-in and API tokens: the screens come from @openasy/auth. */
-function SettingsPage({ page }: { page: "account" | "members" | "signin" | "tokens" }) {
+function SettingsPage({ page }: { page: "account" | "members" | "signin" | "tokens" | "audit-log" | "backups" }) {
   const t = useT();
   const { signOut, can } = useAuth();
   if (page !== "account" && !can("admin")) return <EmptyState title={t("settingsPage.adminsOnly")}>{t("settingsPage.askAnAdminOfThis")}</EmptyState>;
@@ -849,7 +862,19 @@ function SettingsPage({ page }: { page: "account" | "members" | "signin" | "toke
           )
         }
       />
-      {page === "account" ? <AccountSettings /> : page === "members" ? <MembersSettings /> : page === "signin" ? <SignInSettings /> : <TokensSettings />}
+      {page === "account" ? (
+        <AccountSettings />
+      ) : page === "members" ? (
+        <MembersSettings />
+      ) : page === "signin" ? (
+        <SignInSettings />
+      ) : page === "tokens" ? (
+        <TokensSettings />
+      ) : page === "audit-log" ? (
+        <AuditLog />
+      ) : (
+        <BackupsSettings />
+      )}
     </>
   );
 }
@@ -893,6 +918,8 @@ function Product() {
           { id: "members", label: msg("product.members"), icon: Users },
           { id: "signin", label: msg("product.signIn"), icon: LogIn },
           { id: "tokens", label: msg("product.apiTokens"), icon: KeyRound },
+          { id: "audit-log", label: msg("product.auditLog"), icon: ScrollText },
+          { id: "backups", label: msg("product.backups"), icon: DatabaseBackup },
         ]
       : []),
     { id: "account", label: msg("product.account"), icon: UserRound },
@@ -930,7 +957,12 @@ function Product() {
         <IssuePage key={route.id} call={call} id={route.id} reload={reload} />
       ) : route.page === "projects" ? (
         <ProjectsPage call={call} reload={reload} />
-      ) : route.page === "account" || route.page === "members" || route.page === "signin" || route.page === "tokens" ? (
+      ) : route.page === "account" ||
+        route.page === "members" ||
+        route.page === "signin" ||
+        route.page === "tokens" ||
+        route.page === "audit-log" ||
+        route.page === "backups" ? (
         <SettingsPage page={route.page} />
       ) : (
         <SetupPage />
