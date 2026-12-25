@@ -138,6 +138,22 @@
     "waitingForTheFirstProject": "Waiting for the first project"
   },
   "settingsPage": {
+    "account": {
+      "title": "Account",
+      "description": "Your profile, password, two-step verification and where you are signed in."
+    },
+    "members": {
+      "title": "Members",
+      "description": "Who can sign in, and with which role. Viewers see everything; editors also resolve and ignore issues; admins also manage projects, and manage members and tokens."
+    },
+    "signin": {
+      "title": "Sign-in",
+      "description": "Identity providers people can sign in with, such as OpenAsy Identity, Keycloak or Microsoft Entra ID, and which of their groups give which role."
+    },
+    "tokens": {
+      "title": "API tokens",
+      "description": "For scripts and other products. Each token has one role and an expiry; the secret is shown once."
+    },
     "adminsOnly": "Admins only",
     "askAnAdminOfThis": "Ask an admin of this errors for access.",
     "signOut": "Sign out"
